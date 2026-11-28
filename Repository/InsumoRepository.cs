@@ -19,7 +19,7 @@ public class InsumoRepository()
 
     public Insumo? GetById(string id)
     {
-        return _collection.Find(insumo => insumo.Id == id).First();
+        return _collection.Find(insumo => insumo.Id == id).FirstOrDefault();
     }
 
     public bool Create(Insumo insumo)
@@ -32,13 +32,34 @@ public class InsumoRepository()
     public bool Update(Insumo insumo)
     {
 
-        _collection.ReplaceOne(i => i.Id == insumo.Id, insumo);
-        return true;
+        var result = _collection.ReplaceOne(i => i.Id == insumo.Id, insumo);
+        return result.MatchedCount > 0;
     }
 
     public bool Delete(string id)
     {
-        _collection.DeleteOne(insumo => insumo.Id == id);
-        return true;
+        var result = _collection.DeleteOne(insumo => insumo.Id == id);
+        return result.DeletedCount > 0;
+    }
+
+
+    public bool ExistsById(string id)
+    {
+        return new MongoClient(DotNetEnv.Env.GetString("MONGO_CONNECTION_STRING"))
+            .GetDatabase("cultiva")
+            .GetCollection<Insumo>("insumos")
+            .Find(x => x.Id == id)
+            .Limit(1)
+            .Any();
+    }
+
+    public bool HasAplicacoes(string insumoId)
+    {
+        return new MongoClient(DotNetEnv.Env.GetString("MONGO_CONNECTION_STRING"))
+            .GetDatabase("cultiva")
+            .GetCollection<AplicacaoInsumo>("aplicacao_insumo")
+            .Find(x => x.InsumoId == insumoId)
+            .Limit(1)
+            .Any();
     }
 }

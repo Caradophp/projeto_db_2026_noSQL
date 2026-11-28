@@ -19,7 +19,7 @@ public class PlantioRepository()
 
     public Plantio? GetById(string id)
     {
-        return _collection.Find(plantio => plantio.Id == id).First();
+        return _collection.Find(plantio => plantio.Id == id).FirstOrDefault();
     }
 
     public bool Create(Plantio plantio)
@@ -31,13 +31,34 @@ public class PlantioRepository()
 
     public bool Update(Plantio plantio)
     {
-        _collection.ReplaceOne(p => p.Id == plantio.Id, plantio);
-        return true;
+        var result = _collection.ReplaceOne(p => p.Id == plantio.Id, plantio);
+        return result.MatchedCount > 0;
     }
 
     public bool Delete(string id)
     {
-        _collection.DeleteOne(plantio => plantio.Id == id);
-        return true;
+        var result = _collection.DeleteOne(plantio => plantio.Id == id);
+        return result.DeletedCount > 0;
+    }
+
+
+    public bool ExistsById(string id)
+    {
+        return new MongoClient(DotNetEnv.Env.GetString("MONGO_CONNECTION_STRING"))
+            .GetDatabase("cultiva")
+            .GetCollection<Plantio>("plantios")
+            .Find(x => x.Id == id)
+            .Limit(1)
+            .Any();
+    }
+
+    public bool HasColheitas(string plantioId)
+    {
+        return new MongoClient(DotNetEnv.Env.GetString("MONGO_CONNECTION_STRING"))
+            .GetDatabase("cultiva")
+            .GetCollection<Colheita>("colheitas")
+            .Find(x => x.PlantioId == plantioId)
+            .Limit(1)
+            .Any();
     }
 }

@@ -17,6 +17,11 @@ public class UserRepository(EncryptionService encryptionService)
 
     public bool CreateUser(User user)
     {
+        var emailIndex = new CreateIndexModel<User>(
+            Builders<User>.IndexKeys.Ascending(u => u.Email),
+            new CreateIndexOptions { Unique = true, Name = "uq_users_email" });
+        _collection.Indexes.CreateOne(emailIndex);
+
         string hashedPassword = _encryptionService.HashPassword(user.Password);
         user.Id = ObjectId.GenerateNewId().ToString();
         user.Password = hashedPassword;
@@ -73,5 +78,10 @@ public class UserRepository(EncryptionService encryptionService)
         _collection.UpdateOne(
             u => u.Email == email,
             Builders<User>.Update.Set(u => u.Password, hashedPassword));
+    }
+
+    public bool ExistsById(string id)
+    {
+        return _collection.Find(u => u.Id == id).Limit(1).Any();
     }
 }
