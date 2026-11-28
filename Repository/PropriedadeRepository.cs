@@ -19,7 +19,7 @@ public class PropriedadeRepository()
 
     public Propriedade? GetById(string id)
     {
-        return _collection.Find(propriedade => propriedade.Id == id).First();
+        return _collection.Find(propriedade => propriedade.Id == id).FirstOrDefault();
     }
 
     public bool Create(Propriedade prop)
@@ -32,13 +32,34 @@ public class PropriedadeRepository()
     public bool Update(Propriedade prop)
     {
 
-        _collection.ReplaceOne(p => p.Id == prop.Id, prop);
-        return true;
+        var result = _collection.ReplaceOne(p => p.Id == prop.Id, prop);
+        return result.MatchedCount > 0;
     }
 
     public bool Delete(string id)
     {
-        _collection.DeleteOne(prop => prop.Id == id);
-        return true;
+        var result = _collection.DeleteOne(prop => prop.Id == id);
+        return result.DeletedCount > 0;
+    }
+
+
+    public bool ExistsById(string id)
+    {
+        return new MongoClient(DotNetEnv.Env.GetString("MONGO_CONNECTION_STRING"))
+            .GetDatabase("cultiva")
+            .GetCollection<Propriedade>("propriedades")
+            .Find(x => x.Id == id)
+            .Limit(1)
+            .Any();
+    }
+
+    public bool HasTalhoes(string propriedadeId)
+    {
+        return new MongoClient(DotNetEnv.Env.GetString("MONGO_CONNECTION_STRING"))
+            .GetDatabase("cultiva")
+            .GetCollection<Talhao>("talhoes")
+            .Find(x => x.PropriedadeId == propriedadeId)
+            .Limit(1)
+            .Any();
     }
 }

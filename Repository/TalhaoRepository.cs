@@ -19,7 +19,7 @@ public class TalhaoRepository()
 
     public Talhao? GetById(string id)
     {
-        return _collection.Find(talhao => talhao.Id == id).First();
+        return _collection.Find(talhao => talhao.Id == id).FirstOrDefault();
     }
 
     public bool Create(Talhao talhao)
@@ -31,13 +31,44 @@ public class TalhaoRepository()
 
     public bool Update(Talhao talhao)
     {
-        _collection.ReplaceOne(t => t.Id == talhao.Id, talhao);
-        return true;
+        var result = _collection.ReplaceOne(t => t.Id == talhao.Id, talhao);
+        return result.MatchedCount > 0;
     }
 
     public bool Delete(string id)
     {
-       _collection.DeleteOne(talhao => talhao.Id == id);
-       return true;
+       var result = _collection.DeleteOne(talhao => talhao.Id == id);
+        return result.DeletedCount > 0;
+    }
+
+
+    public bool ExistsById(string id)
+    {
+        return new MongoClient(DotNetEnv.Env.GetString("MONGO_CONNECTION_STRING"))
+            .GetDatabase("cultiva")
+            .GetCollection<Talhao>("talhoes")
+            .Find(x => x.Id == id)
+            .Limit(1)
+            .Any();
+    }
+
+    public bool HasPlantios(string talhaoId)
+    {
+        return new MongoClient(DotNetEnv.Env.GetString("MONGO_CONNECTION_STRING"))
+            .GetDatabase("cultiva")
+            .GetCollection<Plantio>("plantios")
+            .Find(x => x.TalhaoId == talhaoId)
+            .Limit(1)
+            .Any();
+    }
+
+    public bool HasAplicacoes(string talhaoId)
+    {
+        return new MongoClient(DotNetEnv.Env.GetString("MONGO_CONNECTION_STRING"))
+            .GetDatabase("cultiva")
+            .GetCollection<AplicacaoInsumo>("aplicacao_insumo")
+            .Find(x => x.TalhaoId == talhaoId)
+            .Limit(1)
+            .Any();
     }
 }

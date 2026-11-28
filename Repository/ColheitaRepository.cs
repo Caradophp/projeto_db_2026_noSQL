@@ -19,7 +19,7 @@ public class ColheitaRepository()
 
     public Colheita? GetById(string id)
     {
-        return _collection.Find(colheita => colheita.Id == id).First();
+        return _collection.Find(colheita => colheita.Id == id).FirstOrDefault();
     }
 
     public bool Create(Colheita colheita)
@@ -31,13 +31,24 @@ public class ColheitaRepository()
 
     public bool Update(Colheita colheita)
     {
-        _collection.ReplaceOne(c => c.Id == colheita.Id, colheita);
-        return true;
+        var result = _collection.ReplaceOne(c => c.Id == colheita.Id, colheita);
+        return result.MatchedCount > 0;
     }
 
     public bool Delete(string id)
     {
-        _collection.DeleteOne(colheita => colheita.Id == id);
-        return true;
+        var result = _collection.DeleteOne(colheita => colheita.Id == id);
+        return result.DeletedCount > 0;
+    }
+
+
+    public bool ExistsById(string id)
+    {
+        return new MongoClient(DotNetEnv.Env.GetString("MONGO_CONNECTION_STRING"))
+            .GetDatabase("cultiva")
+            .GetCollection<Colheita>("colheitas")
+            .Find(x => x.Id == id)
+            .Limit(1)
+            .Any();
     }
 }

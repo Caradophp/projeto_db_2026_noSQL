@@ -26,13 +26,24 @@ public class AplicacaoInsumoRepository()
 
     public bool Update(AplicacaoInsumo aplicacao)
     {
-        _collection.ReplaceOne(ap => ap.Id == aplicacao.Id, aplicacao);
-        return true;
+        var result = _collection.ReplaceOne(ap => ap.Id == aplicacao.Id, aplicacao);
+        return result.MatchedCount > 0;
     }
 
     public bool Delete(string id)
     {
-        _collection.DeleteOne(aplicacaoInsumo => aplicacaoInsumo.Id == id);
-        return true;
+        var result = _collection.DeleteOne(aplicacaoInsumo => aplicacaoInsumo.Id == id);
+        return result.DeletedCount > 0;
+    }
+
+
+    public bool ExistsById(string id)
+    {
+        return new MongoClient(DotNetEnv.Env.GetString("MONGO_CONNECTION_STRING"))
+            .GetDatabase("cultiva")
+            .GetCollection<AplicacaoInsumo>("aplicacao_insumo")
+            .Find(x => x.Id == id)
+            .Limit(1)
+            .Any();
     }
 }
