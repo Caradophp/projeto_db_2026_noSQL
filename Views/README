@@ -1,0 +1,86 @@
+# Relatórios do banco não relacional (MongoDB)
+
+Na primeira parte do trabalho, o projeto de gestão de áreas rurais usava um banco
+relacional. Nesta segunda parte, passamos o projeto para o MongoDB. Como em bancos
+não relacionais não existe "relatório" como objeto do banco, cada relatório aqui é uma
+consulta de agregação (*aggregation pipeline*). Ela faz o que antes era feito com
+`JOIN` e `GROUP BY`: o `$lookup` junta coleções e o `$group` agrupa e soma.
+
+Escolhemos dois relatórios, entre os cinco que estavam na especificação:
+
+- **Relatório 1, Propriedades e Talhões:** mostra como está distribuída a área de cada
+  propriedade entre os seus talhões.
+- **Relatório 3, Colheitas e Produção:** mostra quanto foi produzido por cultura e por
+  período (mensal ou anual).
+
+Escolhemos esses dois porque juntos mostram as duas ideias principais da migração:
+juntar informações de coleções diferentes e calcular totais em cima delas.
+
+## O que tem na pasta
+
+- `00_dados_exemplo.js`: cria um banco de teste com alguns dados inventados, para dar
+  para rodar os relatórios sem depender do banco real.
+- `01_propriedades_talhoes.js`: o Relatório 1.
+- `03_colheitas_producao.js`: o Relatório 3.
+
+## Como rodar
+
+Precisa do MongoDB e do `mongosh` instalados. Dentro desta pasta:
+
+```bash
+mongosh --file 00_dados_exemplo.js
+mongosh --file 01_propriedades_talhoes.js
+mongosh --file 03_colheitas_producao.js
+```
+
+Dá para usar o MongoDB Compass também, copiando o pipeline para a aba *Aggregations*.
+Para rodar no banco de verdade, é só trocar o valor de `NOME_BANCO` no começo de cada
+arquivo.
+
+## Como ficou o modelo
+
+Não copiamos as tabelas uma por uma. Decidimos o que ficava junto e o que ficava
+separado:
+
+- `users` e `culturas` viraram coleções normais.
+- Os **talhões ficam dentro da propriedade** (campo `talhoes`). Sempre que se olha uma
+  propriedade se olha os talhões dela, e cada propriedade tem poucos, então faz
+  sentido guardá-los juntos.
+- `plantios` e `colheitas` continuam em coleções separadas, ligadas por `plantioId`,
+  `talhaoId` e `culturaId`.
+- O plantio guarda também o `propriedadeId`. Isso repete uma informação, mas evita um
+  passo a mais na consulta.
+- Os `_id` são os mesmos `Id` do banco relacional, para facilitar a migração.
+
+Exemplo de uma propriedade:
+
+```json
+{
+  "_id": 1,
+  "nome": "Sítio Boa Vista",
+  "areaTotal": 50,
+  "userId": 1,
+  "talhoes": [
+    { "_id": 1, "nome": "Talhão A", "area": 20, "descricao": "Solo argiloso" }
+  ]
+}
+```
+
+## Filtros e regras da especificação
+
+- Os filtros (propriedade, cultura, talhão e período) são variáveis que ficam no topo
+  de cada arquivo.
+- Todo relatório só traz dados das propriedades do usuário informado em `USER_ID`.
+- No Relatório 3 a produção é somada por cultura **e** por unidade de medida, para não
+  misturar, por exemplo, kg com toneladas.
+- Gráficos e exportação para PDF ou Excel ficam para a aplicação. Os relatórios já
+  entregam os dados prontos para isso.
+
+## Observações
+
+- A classe `Colheita` do projeto não tem unidade de medida. Por isso incluímos o campo
+  `unidadeMedida` nas colheitas do MongoDB. Se ele não existir, o relatório mostra
+  "não informada".
+- Os valores de área e custo podem ser migrados como `Decimal128` para não perder
+  precisão. Os relatórios funcionam com os dois tipos.
+- A senha do usuário não é usada em nenhum relatório.
