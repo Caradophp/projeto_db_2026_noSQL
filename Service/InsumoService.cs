@@ -34,6 +34,7 @@ public class InsumoService(InsumoRepository repository)
         if (string.IsNullOrWhiteSpace(i.Nome)) throw new ArgumentException("O nome do insumo é obrigatório.");
         if (string.IsNullOrWhiteSpace(i.UnidadeMedida)) throw new ArgumentException("A unidade de medida é obrigatória.");
         if (i.Estoque < 0) throw new ArgumentException("O estoque não pode ser negativo.");
+        if (i.EstoqueMinimo < 0) throw new ArgumentException("O estoque mínimo não pode ser negativo.");
     }
     private static void ValidateId(string? id) { if (string.IsNullOrWhiteSpace(id) || !ObjectId.TryParse(id, out _)) throw new ArgumentException("Identificador do insumo inválido."); }
 }

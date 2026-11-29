@@ -44,6 +44,8 @@ try
     builder.Services.AddScoped<CulturaRepository>();
     builder.Services.AddScoped<TalhaoRepository>();
     builder.Services.AddScoped<PropriedadeRepository>();
+    builder.Services.AddScoped<ReportsRepository>();
+    builder.Services.AddScoped<ReportsService>();
     builder.Services.AddScoped<UserRepository>();
     builder.Services.AddScoped<UserService>();
     builder.Services.AddScoped<Jwt>();

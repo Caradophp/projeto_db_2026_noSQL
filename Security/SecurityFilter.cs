@@ -12,7 +12,7 @@ public class SecurityFilter(Jwt jwt) : IAsyncActionFilter
     {
         "/login",
         "/Home/CheckToken",
-        "/reports/viewer"
+        "/reports/index"
     };
 
     public async Task OnActionExecutionAsync(ActionExecutingContext context, ActionExecutionDelegate next)

@@ -1,19 +1,75 @@
 @{
+    Layout = "_Layout";
     ViewData["Title"] = "Relatórios agrícolas";
 }
 
-<iframe
-    class="report-viewer"
-    src="/Reports/viewer"
-    title="Consulta e geração de relatórios agrícolas">
-</iframe>
+<link rel="stylesheet" href="~/css/reports.css" asp-append-version="true" />
 
-<style>
-    .report-viewer {
-        display: block;
-        width: 100%;
-        height: calc(100vh - 110px);
-        min-height: 650px;
-        border: 0;
-    }
-</style>
+<main class="reports-page">
+    <header class="reports-heading">
+        <div>
+            <span class="reports-eyebrow">GESTÃO AGRÍCOLA</span>
+            <h1>Relatórios</h1>
+            <p id="reportsUser">Indicadores das propriedades vinculadas à sua conta.</p>
+        </div>
+        <div class="reports-actions">
+            <button type="button" class="report-button secondary" id="exportCsv">
+                <i class="fa-solid fa-file-csv"></i> Exportar Excel (CSV)
+            </button>
+            <button type="button" class="report-button secondary" id="printReport">
+                <i class="fa-solid fa-file-pdf"></i> Imprimir / PDF
+            </button>
+        </div>
+    </header>
+
+    <nav class="report-tabs" aria-label="Tipos de relatório">
+        <button type="button" class="report-tab active" data-report="propriedades">Propriedades e talhões</button>
+        <button type="button" class="report-tab" data-report="plantios">Plantios</button>
+        <button type="button" class="report-tab" data-report="colheitas">Colheitas</button>
+        <button type="button" class="report-tab" data-report="insumos">Estoque e insumos</button>
+        <button type="button" class="report-tab" data-report="custos">Custos e eficiência</button>
+    </nav>
+
+    <section class="report-filters" aria-label="Filtros do relatório">
+        <label>
+            Propriedade
+            <select id="filterProperty"><option value="">Todas</option></select>
+        </label>
+        <label>
+            Cultura
+            <select id="filterCulture"><option value="">Todas</option></select>
+        </label>
+        <label>
+            Talhão
+            <select id="filterField"><option value="">Todos</option></select>
+        </label>
+        <label>
+            Data inicial
+            <input id="filterStart" type="date" />
+        </label>
+        <label>
+            Data final
+            <input id="filterEnd" type="date" />
+        </label>
+        <label>
+            Agrupar por
+            <select id="filterPeriod">
+                <option value="mensal">Mês</option>
+                <option value="anual">Ano</option>
+            </select>
+        </label>
+        <button type="button" class="report-button primary" id="applyFilters">
+            <i class="fa-solid fa-filter"></i> Aplicar filtros
+        </button>
+    </section>
+
+    <p class="report-notice">
+        Os períodos de custos usam a data do plantio. Área, produtividade e produção são apresentadas nas unidades registradas, que não estão identificadas no cadastro.
+        O estoque de insumos é compartilhado no modelo atual, enquanto as aplicações são limitadas aos talhões das suas propriedades.
+    </p>
+
+    <section id="reportMessage" class="report-message" role="status" hidden></section>
+    <section id="reportOutput" aria-live="polite"></section>
+</main>
+
+<script src="~/js/reports.js" asp-append-version="true"></script>

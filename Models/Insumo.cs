@@ -12,4 +12,5 @@ public class Insumo
     public string? Tipo { get; set; }
     public string UnidadeMedida { get; set; } = string.Empty;
     public decimal Estoque { get; set; }
+    public decimal EstoqueMinimo { get; set; }
 }

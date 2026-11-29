@@ -101,13 +101,14 @@
                         <th>Tipo</th>
                         <th>Unidade de medida</th>
                         <th>Estoque</th>
+                        <th>Estoque mínimo</th>
                         <th class="insumo-actions-heading">Ações</th>
                     </tr>
                 </thead>
 
                 <tbody id="insumoTableBody">
                     <tr>
-                        <td colspan="6">
+                        <td colspan="7">
                             <div class="insumo-loading">
                                 <span class="insumo-loading-icon">
                                     <i class="fa-solid fa-flask"></i>
@@ -224,6 +225,20 @@
                                         step="0.01"
                                         placeholder="0,00"
                                         required />
+                                </div>
+                            </div>
+
+                            <div class="insumo-form-group">
+                                <label for="insEstoqueMinimo">Estoque mínimo</label>
+
+                                <div class="insumo-input">
+                                    <i class="fa-solid fa-triangle-exclamation"></i>
+                                    <input
+                                        type="number"
+                                        id="insEstoqueMinimo"
+                                        min="0"
+                                        step="0.01"
+                                        placeholder="0,00" />
                                 </div>
                             </div>
 

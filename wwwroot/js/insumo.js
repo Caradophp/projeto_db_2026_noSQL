@@ -103,7 +103,7 @@ document.addEventListener('DOMContentLoaded', () => {
         if (lista.length === 0) {
             tableBody.innerHTML = `
                 <tr>
-                    <td colspan="6">
+                    <td colspan="7">
                         <div class="insumo-empty">
                             <div class="insumo-empty-icon">
                                 <i class="fa-solid fa-flask"></i>
@@ -159,6 +159,8 @@ document.addEventListener('DOMContentLoaded', () => {
                         ${formatEstoque(item.estoque)}
                     </span>
                 </td>
+
+                <td>${formatEstoque(item.estoqueMinimo)}</td>
 
                 <td>
                     <div class="insumo-actions">
@@ -238,7 +240,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
             tableBody.innerHTML = `
                 <tr>
-                    <td colspan="6">
+                    <td colspan="7">
                         <div class="insumo-empty">
                             <strong>
                                 Não foi possível carregar os insumos
@@ -292,6 +294,9 @@ document.addEventListener('DOMContentLoaded', () => {
         document.getElementById('insEstoque').value =
             item.estoque ?? 0;
 
+        document.getElementById('insEstoqueMinimo').value =
+            item.estoqueMinimo ?? 0;
+
         document.getElementById(
             'insumoModalLabel'
         ).textContent = 'Editar insumo';
@@ -324,11 +329,15 @@ document.addEventListener('DOMContentLoaded', () => {
         const estoque = Number(
             document.getElementById('insEstoque').value
         );
+        const estoqueMinimo = Number(
+            document.getElementById('insEstoqueMinimo').value || 0
+        );
 
         if (
             !nome ||
             !unidadeMedida ||
-            Number.isNaN(estoque)
+            Number.isNaN(estoque) ||
+            Number.isNaN(estoqueMinimo)
         ) {
             await CultivaAlert.warning(
     'Preencha os campos obrigatórios.',
@@ -345,12 +354,21 @@ document.addEventListener('DOMContentLoaded', () => {
             return;
         }
 
+        if (estoqueMinimo < 0) {
+            await CultivaAlert.warning(
+                'O estoque mínimo não pode ser negativo.',
+                'Estoque mínimo inválido'
+            );
+            return;
+        }
+
         const dados = {
             id,
             nome,
             tipo: tipo || null,
             unidadeMedida,
-            estoque
+            estoque,
+            estoqueMinimo
         };
 
         const url =

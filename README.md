@@ -107,6 +107,12 @@ http://localhost:8081/login
 - Ensure that the database connection string and environment variables are correctly configured before running the application.
 - The example credentials are intended for local development only. Use secure credentials in production.
 
+## Agricultural Reports
+
+The **Reports** page provides property/field distribution, planting status, harvest production, input stock/application, and estimated production cost reports. Reports require a valid login and include only properties owned by the authenticated user. Property, crop, field, date-range, and monthly/annual grouping filters are available where applicable.
+
+Reports can be downloaded as semicolon-separated CSV files for Excel and printed or saved as PDF through the browser. Area, productivity, and production units are not stored in the current data model, so comparisons that depend on compatible units (such as cost per production unit) are intentionally not calculated. Input stock is shared in the current schema; input applications are scoped to the user's fields. An input's minimum stock level can be set on the input management page.
+
 ---
 
 # Guia de Configuração do Projeto
@@ -178,13 +184,9 @@ Substitua os valores de exemplo pelas suas configurações reais.
 
 Mantenha o arquivo `.env` privado e não o envie para o repositório. Adicione `.env` ao arquivo `.gitignore` para evitar a exposição acidental de credenciais e informações sensíveis.
 
-## ANtes de executar o projeto
-
-Antes de prosseguir para as próximas etapas, você deve obter o script SQL `00-create-migrations-table` e executá-lo manualmente em seu banco de dados.
-O arquivo encontra-se no diretório `Database/`.
-
 ## Executando o Projeto
 
+### 1. Inicie o MongoDB
 ### 1. Inicie o MongoDB
 
 Inicie o contêiner do banco de dados usando o Docker Compose:
@@ -224,3 +226,9 @@ http://localhost:8081/login
 - Certifique-se de que o Docker esteja em execução antes de iniciar o banco de dados.
 - Verifique se a string de conexão e as variáveis de ambiente estão configuradas corretamente antes de executar a aplicação.
 - As credenciais de exemplo são destinadas apenas ao ambiente de desenvolvimento local. Utilize credenciais seguras em produção.
+
+## Relatórios Agrícolas
+
+A página **Relatórios** apresenta a distribuição de propriedades e talhões, situação dos plantios, produção das colheitas, estoque e aplicação de insumos e custos estimados. É necessário estar autenticado; os relatórios operacionais incluem somente dados das propriedades vinculadas ao usuário. Há filtros por propriedade, cultura, talhão e período, além de agrupamento mensal ou anual quando aplicável.
+
+Os resultados podem ser exportados em CSV compatível com Excel e impressos ou salvos como PDF pelo navegador. O modelo atual não registra unidades de área, produtividade ou produção; por isso, cálculos que dependem de unidades compatíveis (como custo por unidade produzida) não são apresentados. O estoque de insumos é compartilhado no modelo atual, enquanto as aplicações ficam limitadas aos talhões do usuário. O estoque mínimo de cada insumo pode ser configurado na página de gestão de insumos.
