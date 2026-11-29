@@ -2,6 +2,9 @@
 
 [🇺🇸 English](#project-setup-guide) | [🇧🇷 Português](#guia-de-configuração-do-projeto)
 
+## Presentation Video
+On Youtube: https://youtu.be/VmKeOW78iF8
+
 ## Prerequisites
 
 - Docker and Docker Compose installed.
@@ -118,6 +121,9 @@ Reports can be downloaded as semicolon-separated CSV files for Excel and printed
 # Guia de Configuração do Projeto
 
 [🇺🇸 English](#project-setup-guide) | [🇧🇷 Português](#guia-de-configuração-do-projeto)
+
+## Vídeo de apresentação
+No Youtube: https://youtu.be/VmKeOW78iF8
 
 ## Pré-requisitos
 
