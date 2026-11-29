@@ -1,0 +1,64 @@
+// Relatório 1 - Propriedades e Talhões
+// rodar com: mongosh --file 01_propriedades_talhoes.js
+
+const NOME_BANCO = "gestao_agricola_teste";
+db = db.getSiblingDB(NOME_BANCO);
+
+// usuário logado e filtro opcional de propriedade
+const USER_ID = 1;
+const PROPRIEDADE_ID = null;
+
+const filtro = { userId: USER_ID };
+if (PROPRIEDADE_ID !== null) filtro._id = PROPRIEDADE_ID;
+
+const pipeline = [
+  { $match: filtro },
+
+  // pega o nome do produtor na coleção users
+  {
+    $lookup: {
+      from: "users",
+      localField: "userId",
+      foreignField: "_id",
+      as: "usuario",
+    },
+  },
+  { $unwind: "$usuario" },
+
+  // os talhões estão dentro da propriedade, então dá pra contar e somar direto
+  {
+    $project: {
+      _id: 0,
+      propriedadeId: "$_id",
+      produtor: "$usuario.name",
+      propriedade: "$nome",
+      areaTotal: 1,
+      qtdTalhoes: { $size: { $ifNull: ["$talhoes", []] } },
+      areaOcupada: { $sum: "$talhoes.area" },
+    },
+  },
+
+  {
+    $addFields: {
+      areaNaoOcupada: { $subtract: ["$areaTotal", "$areaOcupada"] },
+      percentualUtilizacao: {
+        $cond: [
+          { $gt: ["$areaTotal", 0] },
+          {
+            $round: [
+              { $multiply: [{ $divide: ["$areaOcupada", "$areaTotal"] }, 100] },
+              2,
+            ],
+          },
+          0,
+        ],
+      },
+      // fica true se os talhões passarem da área da propriedade
+      areaInconsistente: { $gt: ["$areaOcupada", "$areaTotal"] },
+    },
+  },
+
+  { $sort: { produtor: 1, propriedade: 1 } },
+];
+
+printjson(db.propriedades.aggregate(pipeline).toArray());
