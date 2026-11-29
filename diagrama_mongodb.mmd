@@ -1,0 +1,84 @@
+erDiagram
+    USERS ||--o{ PROPRIEDADE : "referencia por userId"
+    USERS ||--o{ CODES_SENT : "referencia por userId"
+    PROPRIEDADE ||--o{ TALHAO : "referencia por propriedadeId"
+    TALHAO ||--o{ PLANTIO : "referencia por talhaoId"
+    CULTURA ||--o{ PLANTIO : "referencia por culturaId"
+    PLANTIO ||--o{ COLHEITA : "referencia por plantioId"
+    TALHAO ||--o{ APLICACAO_INSUMO : "referencia por talhaoId"
+    INSUMO ||--o{ APLICACAO_INSUMO : "referencia por insumoId"
+
+    USERS {
+        ObjectId _id PK
+        string name
+        string email UK
+        string password
+        date createdAt
+        string status
+    }
+
+    PROPRIEDADE {
+        ObjectId _id PK
+        string nome
+        decimal areaTotal
+        ObjectId userId FK
+    }
+
+    TALHAO {
+        ObjectId _id PK
+        string nome
+        decimal area
+        ObjectId propriedadeId FK
+        string descricao
+    }
+
+    CULTURA {
+        ObjectId _id PK
+        string nome UK
+        string descricao
+    }
+
+    PLANTIO {
+        ObjectId _id PK
+        ObjectId talhaoId FK
+        ObjectId culturaId FK
+        date dataPlantio
+        date dataPrevistaColheita
+        decimal produtividadeEstimada
+        decimal custoProducao
+        string status
+        string observacoes
+    }
+
+    COLHEITA {
+        ObjectId _id PK
+        ObjectId plantioId FK
+        date dataColheita
+        decimal producaoTotal
+        string observacoes
+    }
+
+    INSUMO {
+        ObjectId _id PK
+        string nome
+        string tipo
+        string unidadeMedida
+        decimal estoque
+        decimal estoqueMinimo
+    }
+
+    APLICACAO_INSUMO {
+        ObjectId _id PK
+        ObjectId talhaoId FK
+        ObjectId insumoId FK
+        date dataAplicacao
+        decimal quantidade
+        string observacoes
+    }
+
+    CODES_SENT {
+        ObjectId _id PK
+        int code
+        ObjectId userId FK
+        date expirationAt
+    }
