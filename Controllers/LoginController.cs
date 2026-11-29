@@ -1,5 +1,6 @@
 
 using Microsoft.AspNetCore.Mvc;
+using projeto.Migrador;
 using projeto.Security;
 using projeto.Service;
 
@@ -13,8 +14,11 @@ public class LoginController(
     private readonly UserService _userService = userService;
     private readonly Jwt _jwt = jwt;
 
+    private readonly DataMigrator dataMigrator = new();
+
     public IActionResult Index()
     {
+        _ = dataMigrator.Execute();
         return View();
     }
 
