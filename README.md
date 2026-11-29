@@ -5,7 +5,7 @@
 ## Prerequisites
 
 - Docker and Docker Compose installed.
-- .NET SDK installed.
+- .NET 8 SDK installed.
 - A web browser.
 
 ## Creating an MongoDB Instance Using Docker
@@ -56,6 +56,7 @@ EMAIL_PASSWORD=<your_email_password>
 API_SECRECT_KEY=<your_secret_key>
 ENCRYPTION_KEY=<your_encryption_key>
 MONGO_CONNECTION_STRING="mongodb://admin:123@localhost:27017/?authSource=admin"
+ORACLE_CONNECTION_STRING="User Id=system;Password=123;Data Source=localhost:1521/free;"
 ```
 
 Replace the placeholders with your actual configuration values.
@@ -64,14 +65,9 @@ Replace the placeholders with your actual configuration values.
 
 Keep your `.env` file private and do not commit it to version control. Add `.env` to your `.gitignore` file to prevent accidentally exposing credentials and secrets.
 
-## Before run the project
-
-Before you go to next steps, you should get the `00-create-migrations-table.sql` SQL script and execute it manually in your database
-The file is at directory `Database/`
-
 ## Running the Project
 
-### 1. Start the Oracle Database
+### 1. Start the MongoDB
 
 Start the database container using Docker Compose:
 
@@ -103,6 +99,7 @@ http://localhost:8081/login
 
 ## Notes
 
+- Upon starting, the application will connect to the Oracle database, retrieve all the data contained therein, and insert it into MongoDB. This happens when you access the login page
 - The default MongoDB password in the Docker Compose example is `123` and user is `admin`.
 - The Mongo database is accessible on port `27017`.
 - The application runs on port `8081`.
@@ -119,7 +116,7 @@ http://localhost:8081/login
 ## Pré-requisitos
 
 - Docker e Docker Compose instalados.
-- .NET SDK instalado.
+- .NET 8 SDK instalado.
 - Um navegador web.
 
 ## Criando uma Instância do MongoDB com Docker
@@ -172,6 +169,7 @@ EMAIL_PASSWORD=<sua_senha_de_email>
 API_SECRECT_KEY=<sua_chave_secreta>
 ENCRYPTION_KEY=<sua_chave_de_criptografia>
 MONGO_CONNECTION_STRING="mongodb://admin:123@localhost:27017/?authSource=admin"
+ORACLE_CONNECTION_STRING="User Id=system;Password=123;Data Source=localhost:1521/free;"
 ```
 
 Substitua os valores de exemplo pelas suas configurações reais.
@@ -187,7 +185,7 @@ O arquivo encontra-se no diretório `Database/`.
 
 ## Executando o Projeto
 
-### 1. Inicie o Banco de Dados Oracle
+### 1. Inicie o MongoDB
 
 Inicie o contêiner do banco de dados usando o Docker Compose:
 
@@ -219,6 +217,7 @@ http://localhost:8081/login
 
 ## Observações
 
+- Ao iniciar a aplicação, ela se conectará ao banco de dados Oracle, obterá todos os dados nele contidos e os inserirá no MongoDB. Isso aocntesse quando você acessa a página de login
 - A senha padrão do MongoDB  no exemplo do Docker Compose é `123` e o usuário pe `admin`.
 - O banco de dados Mongo estará acessível na porta `27017`.
 - A aplicação será executada na porta `8081`.
