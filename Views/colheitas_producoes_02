@@ -1,0 +1,163 @@
+// Relatório 3 - Colheitas e Produção Agrícola
+// rodar com: mongosh --file 03_colheitas_producao.js
+//
+// o resultado vem em um documento só, com 3 partes:
+// detalhe, producaoPorCultura e producaoPorPeriodo
+
+const NOME_BANCO = "gestao_agricola_teste";
+db = db.getSiblingDB(NOME_BANCO);
+
+const USER_ID = 1;
+
+// filtros, deixa null pra não filtrar
+const FILTROS = {
+  propriedadeId: null,
+  culturaId: null,
+  talhaoId: null,
+  dataInicio: null,      // "2025-01-01"
+  dataFim: null,         // "2025-12-31"
+  agrupamento: "mensal", // "mensal" ou "anual"
+};
+
+const formatoPeriodo = FILTROS.agrupamento === "anual" ? "%Y" : "%Y-%m";
+
+const matchColheita = {};
+if (FILTROS.dataInicio || FILTROS.dataFim) {
+  matchColheita.dataColheita = {};
+  if (FILTROS.dataInicio) matchColheita.dataColheita.$gte = new Date(FILTROS.dataInicio);
+  if (FILTROS.dataFim) matchColheita.dataColheita.$lte = new Date(FILTROS.dataFim);
+}
+
+const matchPlantio = {};
+if (FILTROS.propriedadeId !== null) matchPlantio["plantio.propriedadeId"] = FILTROS.propriedadeId;
+if (FILTROS.culturaId !== null) matchPlantio["plantio.culturaId"] = FILTROS.culturaId;
+if (FILTROS.talhaoId !== null) matchPlantio["plantio.talhaoId"] = FILTROS.talhaoId;
+
+const base = [
+  { $match: matchColheita },
+
+  // colheita -> plantio
+  {
+    $lookup: {
+      from: "plantios",
+      localField: "plantioId",
+      foreignField: "_id",
+      as: "plantio",
+    },
+  },
+  { $unwind: "$plantio" },
+  { $match: matchPlantio },
+
+  // plantio -> propriedade (só as do usuário)
+  {
+    $lookup: {
+      from: "propriedades",
+      localField: "plantio.propriedadeId",
+      foreignField: "_id",
+      as: "propriedade",
+    },
+  },
+  { $unwind: "$propriedade" },
+  { $match: { "propriedade.userId": USER_ID } },
+
+  // plantio -> cultura
+  {
+    $lookup: {
+      from: "culturas",
+      localField: "plantio.culturaId",
+      foreignField: "_id",
+      as: "cultura",
+    },
+  },
+  { $unwind: "$cultura" },
+
+  // acha o talhão dentro da lista de talhões da propriedade
+  {
+    $addFields: {
+      talhao: {
+        $first: {
+          $filter: {
+            input: "$propriedade.talhoes",
+            as: "t",
+            cond: { $eq: ["$$t._id", "$plantio.talhaoId"] },
+          },
+        },
+      },
+      unidade: { $ifNull: ["$unidadeMedida", "não informada"] },
+    },
+  },
+
+  {
+    $project: {
+      _id: 0,
+      colheitaId: "$_id",
+      cultura: "$cultura.nome",
+      propriedade: "$propriedade.nome",
+      talhao: "$talhao.nome",
+      dataColheita: 1,
+      producaoTotal: 1,
+      unidade: 1,
+      produtividadeEstimada: "$plantio.produtividadeEstimada",
+      // produção dividida pela área do talhão, pra comparar com a estimada
+      produtividadeReal: {
+        $cond: [
+          { $gt: ["$talhao.area", 0] },
+          { $round: [{ $divide: ["$producaoTotal", "$talhao.area"] }, 2] },
+          null,
+        ],
+      },
+      periodo: { $dateToString: { format: formatoPeriodo, date: "$dataColheita" } },
+    },
+  },
+];
+
+const pipeline = [
+  ...base,
+  {
+    $facet: {
+      detalhe: [{ $sort: { dataColheita: 1 } }],
+
+      // soma por cultura e unidade pra não misturar kg com tonelada
+      producaoPorCultura: [
+        {
+          $group: {
+            _id: { cultura: "$cultura", unidade: "$unidade" },
+            producaoTotal: { $sum: "$producaoTotal" },
+            qtdColheitas: { $sum: 1 },
+          },
+        },
+        {
+          $project: {
+            _id: 0,
+            cultura: "$_id.cultura",
+            unidade: "$_id.unidade",
+            producaoTotal: { $round: ["$producaoTotal", 2] },
+            qtdColheitas: 1,
+          },
+        },
+        { $sort: { cultura: 1 } },
+      ],
+
+      producaoPorPeriodo: [
+        {
+          $group: {
+            _id: { periodo: "$periodo", cultura: "$cultura", unidade: "$unidade" },
+            producaoTotal: { $sum: "$producaoTotal" },
+          },
+        },
+        {
+          $project: {
+            _id: 0,
+            periodo: "$_id.periodo",
+            cultura: "$_id.cultura",
+            unidade: "$_id.unidade",
+            producaoTotal: { $round: ["$producaoTotal", 2] },
+          },
+        },
+        { $sort: { periodo: 1, cultura: 1 } },
+      ],
+    },
+  },
+];
+
+printjson(db.colheitas.aggregate(pipeline).toArray());
