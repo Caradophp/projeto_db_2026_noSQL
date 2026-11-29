@@ -96,6 +96,8 @@ dotnet run --urls "http://0.0.0.0:8081"
 
 ### 4. Open the Application
 
+Note: Before you run the application, has sure if your OracleDB is running, when the application is opening in the browser, it will to connect with your OracleDB and migrate your data to mongoDB
+
 Open your web browser and navigate to:
 
 http://localhost:8081/login
@@ -218,6 +220,8 @@ dotnet run --urls "http://0.0.0.0:8081"
 ```
 
 ### 4. Acesse a Aplicação
+
+Nota: Antes de você rodar a aplicação, tenha certeza se seu OracleDB está rodando, when a aplicação estiver aberta no navagador, ela vai se conectar com o seu OracleDB e migrar seus dados para o mongoDB
 
 Abra o navegador e acesse:
 
